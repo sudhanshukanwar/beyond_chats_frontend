@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useGetAllPDFsQuery } from '../store/slices/pdfApi';
+import { useGetAllPDFsQuery, useLazyGetPDFFileQuery } from '../store/slices/pdfApi';
 import { useGetDashboardQuery } from '../store/slices/progressApi';
 
 const Dashboard = () => {
@@ -14,6 +14,7 @@ const Dashboard = () => {
 
   const { data: pdfsData, isLoading: pdfsLoading, isError: pdfsError } = useGetAllPDFsQuery();
   const { data: dashboardData, isLoading: progressLoading, isError: progressError } = useGetDashboardQuery();
+  const [triggerGetPdfFile] = useLazyGetPDFFileQuery();
 
   useEffect(() => {
     if (pdfsData?.pdfs) setPdfs(pdfsData.pdfs);
@@ -26,17 +27,9 @@ const Dashboard = () => {
 
   const openPDFInNewTab = async (pdfId) => {
     try {
-      const apiBase = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-      const token = localStorage.getItem('token');
-      const res = await fetch(`${apiBase}/pdfs/${pdfId}/file`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        credentials: 'include',
-      });
-      if (!res.ok) return;
-      const blob = await res.blob();
+      const blob = await triggerGetPdfFile(pdfId).unwrap();
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank', 'noopener');
-      // Optional: revoke later
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (_) {}
   };

@@ -32,6 +32,6 @@ export const pdfApi = api.injectEndpoints({
   }),
 });
 
-export const { useGetAllPDFsQuery, useGetMyPDFsQuery, useGetPDFQuery, useGetPDFFileQuery, useUploadPDFMutation, useDeletePDFMutation } = pdfApi;
+export const { useGetAllPDFsQuery, useGetMyPDFsQuery, useGetPDFQuery, useGetPDFFileQuery, useLazyGetPDFFileQuery, useUploadPDFMutation, useDeletePDFMutation } = pdfApi;
 
 

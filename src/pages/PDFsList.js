@@ -1,11 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useGetAllPDFsQuery, useUploadPDFMutation } from '../store/slices/pdfApi';
+import { useGetAllPDFsQuery, useUploadPDFMutation, useLazyGetPDFFileQuery } from '../store/slices/pdfApi';
 
 const PDFsList = () => {
   const navigate = useNavigate();
   const { data, isLoading, isError, refetch } = useGetAllPDFsQuery();
   const [uploadPDF, { isLoading: uploading }] = useUploadPDFMutation();
+  const [triggerGetPdfFile] = useLazyGetPDFFileQuery();
   const fileInputRef = useRef(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -13,14 +14,7 @@ const PDFsList = () => {
 
   const openPDFInNewTab = async (pdfId) => {
     try {
-      const apiBase = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-      const token = localStorage.getItem('token');
-      const res = await fetch(`${apiBase}/pdfs/${pdfId}/file`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        credentials: 'include',
-      });
-      if (!res.ok) return;
-      const blob = await res.blob();
+      const blob = await triggerGetPdfFile(pdfId).unwrap();
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank', 'noopener');
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
