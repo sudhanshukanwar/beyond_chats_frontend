@@ -83,6 +83,47 @@ const QuizTaking = () => {
     setAnswers(new Array(quiz.questions.length).fill(''));
   };
 
+  // Format option text: avoid duplicating leading labels like "A. " if already present
+  const renderOptionWithLabel = (option, optIndex) => {
+    const alreadyLabeledPattern = /^[A-Da-d][\.|\)\-]\s/; // e.g., "A. ", "b) ", "C- "
+    if (alreadyLabeledPattern.test(option)) {
+      return option; // option already includes its own label
+    }
+    return `${String.fromCharCode(65 + optIndex)}. ${option}`;
+  };
+
+  // Remove any existing leading label like "A. ", "b) ", "C- " from option text
+  const stripLeadingLabel = (text) => {
+    if (typeof text !== 'string') return text;
+    return text.replace(/^[A-Da-d][\.|\)\-]\s+/, '');
+  };
+
+  // Render an answer for results view using either new MCQ fields or legacy fields
+  const formatResultAnswer = (qr, kind, questionIndex) => {
+    const indexField = kind === 'user' ? 'userAnswerIndex' : 'correctAnswerIndex';
+    const textField = kind === 'user' ? 'userAnswerText' : 'correctAnswerText';
+
+    if (qr[indexField] !== undefined && qr[textField] !== undefined) {
+      const idx = qr[indexField];
+      const text = stripLeadingLabel(qr[textField]);
+      const label = typeof idx === 'number' && idx >= 0 ? `${String.fromCharCode(65 + idx)}. ` : '';
+      return `${label}${text}`;
+    }
+
+    // If only a numeric index is present in legacy fields, map to option text from quiz
+    const legacy = qr[kind === 'user' ? 'userAnswer' : 'correctAnswer'];
+    if (typeof legacy === 'number' && quiz && quiz.questions && quiz.questions[questionIndex]) {
+      const opts = quiz.questions[questionIndex].options || [];
+      const idx = legacy;
+      const text = stripLeadingLabel(opts[idx]);
+      if (text !== undefined) {
+        return `${String.fromCharCode(65 + idx)}. ${text}`;
+      }
+    }
+
+    return legacy;
+  };
+
   if (quizLoading) {
     return (
       <div className="container-fluid py-4">
@@ -206,7 +247,7 @@ const QuizTaking = () => {
                             onChange={(e) => handleAnswerChange(currentQuestion, e.target.value)}
                           />
                           <label className="form-check-label" htmlFor={`option_${currentQuestion}_${index}`}>
-                            {String.fromCharCode(65 + index)}. {option}
+                            {renderOptionWithLabel(option, index)}
                           </label>
                         </div>
                       ))}
@@ -302,10 +343,10 @@ const QuizTaking = () => {
                       
                       <div className="mb-3">
                         <p className="text-muted mb-1">
-                          <strong>Your Answer:</strong> {questionResult.userAnswer || 'No answer provided'}
+                          <strong>Your Answer:</strong> {formatResultAnswer(questionResult, 'user', index) || 'No answer provided'}
                         </p>
                         <p className="text-muted mb-0">
-                          <strong>Correct Answer:</strong> {questionResult.correctAnswer}
+                          <strong>Correct Answer:</strong> {formatResultAnswer(questionResult, 'correct', index)}
                         </p>
                       </div>
 

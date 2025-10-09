@@ -76,6 +76,15 @@ const QuizGenerator = () => {
     { value: 'hard', label: 'Hard' }
   ];
 
+  // Format option text: avoid duplicating leading labels like "A. " if already present
+  const renderOptionWithLabel = (option, optIndex) => {
+    const alreadyLabeledPattern = /^[A-Da-d][\.\)\-]\s/; // e.g., "A. ", "b) ", "C- "
+    if (alreadyLabeledPattern.test(option)) {
+      return option; // option already includes its own label
+    }
+    return `${String.fromCharCode(65 + optIndex)}. ${option}`;
+  };
+
   return (
     <div className="container-fluid py-4">
       <div className="row">
@@ -233,7 +242,7 @@ const QuizGenerator = () => {
                             <div className="ms-3">
                               {question.options.map((option, optIndex) => (
                                 <small key={optIndex} className="text-muted d-block">
-                                  {String.fromCharCode(65 + optIndex)}. {option}
+                                  {renderOptionWithLabel(option, optIndex)}
                                 </small>
                               ))}
                             </div>
