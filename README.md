@@ -26,7 +26,7 @@ Creates a production build in the `build/` directory.
 ## Environment Variables
 Create a `.env` or `.env.local` file in this folder if needed, for example:
 ```bash
-REACT_APP_API_BASE_URL=http://localhost:5000
+REACT_APP_API_BASE_URL=https://beyondchatsbackend-production.up.railway.app/api
 ```
 
 ## Project Structure
